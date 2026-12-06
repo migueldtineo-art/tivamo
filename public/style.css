@@ -91,3 +91,44 @@ textarea{min-height:170px;resize:vertical}label{font-weight:bold}#message{color:
 /* Enlace para volver al inicio, al final de la página */
 .pie-volver{padding:0 14px 14px;display:flex;justify-content:center}
 .pie-volver .volver-arriba{width:100%;max-width:260px}
+
+/* Preferencias del visitante: favoritos, tema y tamaño de letra */
+:root{--font-scale:1}
+body{font-size:calc(13px * var(--font-scale))}
+.texto{font-size:calc(13px * var(--font-scale))}
+.preferencias{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px;background:#f4f7fb;border:1px solid #99b3cc}
+.grupo-controles,.tamano-letra{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tamano-letra{font-size:11px;color:#003366;font-weight:bold}
+.control-preferencia{border:1px solid #99b3cc;background:#fff;color:#003366;padding:6px 9px;font:inherit;cursor:pointer}
+.control-preferencia:hover,.control-preferencia:focus-visible,.control-preferencia.seleccionado{background:#003366;color:#fff;border-color:#003366}
+.control-letra{font-weight:bold;min-width:31px}
+.entrada-cabecera{display:flex;align-items:stretch;background:#003366}
+.entrada-cabecera h2{flex:1;min-width:0}
+.boton-favorito{flex:none;border:0;border-left:1px solid #54718e;background:#003366;color:#fff;padding:6px 9px;font:11px Verdana,Tahoma,Arial,sans-serif;cursor:pointer}
+.boton-favorito:hover,.boton-favorito.es-favorito{background:#ff9900;color:#003366}
+
+/* Tema oscuro; el modo claro sigue siendo el predeterminado */
+body[data-theme="dark"]{background:#101923;color:#e8edf3}
+body[data-theme="dark"] #contenedor{background:#1b2733;border-color:#536477}
+body[data-theme="dark"] #cabecera{background:#a85e00;border-color:#784300}
+body[data-theme="dark"] #cabecera h1{color:#fff0d5}
+body[data-theme="dark"] .bloque-lateral,body[data-theme="dark"] .buscador,body[data-theme="dark"] .preferencias{background:#243342;border-color:#536477;color:#e8edf3}
+body[data-theme="dark"] .titulo-lateral,body[data-theme="dark"] .entrada-cabecera,body[data-theme="dark"] .entrada h2{background:#102b45;color:#fff}
+body[data-theme="dark"] .entrada{border-color:#536477}
+body[data-theme="dark"] .fecha{background:#34485b;color:#e8edf3}
+body[data-theme="dark"] .texto a.enlace-publicacion{color:#8fc5ff}
+body[data-theme="dark"] .texto a.enlace-publicacion:hover{color:#ffbd66}
+body[data-theme="dark"] .contador{background:#1b2733;border-color:#536477;color:#e8edf3}
+body[data-theme="dark"] .contador strong{color:#ffbd66}
+body[data-theme="dark"] .estado-pagina,body[data-theme="dark"] .buscador label,body[data-theme="dark"] .tamano-letra{color:#d7e8fa}
+body[data-theme="dark"] .control-preferencia{background:#1b2733;color:#e8edf3;border-color:#64788c}
+body[data-theme="dark"] .control-preferencia:hover,body[data-theme="dark"] .control-preferencia:focus-visible,body[data-theme="dark"] .control-preferencia.seleccionado{background:#ff9900;color:#172330;border-color:#ff9900}
+body[data-theme="dark"] .boton-favorito{background:#102b45;color:#fff;border-color:#536477}
+body[data-theme="dark"] .boton-favorito:hover,body[data-theme="dark"] .boton-favorito.es-favorito{background:#ff9900;color:#172330}
+body[data-theme="dark"] input,body[data-theme="dark"] textarea{background:#172330;color:#fff;border-color:#64788c}
+body[data-theme="dark"] .pagina{background:#243342;color:#e8edf3;border-color:#64788c}
+body[data-theme="dark"] .pagina:hover:not(:disabled),body[data-theme="dark"] .pagina.activa{background:#ff9900;color:#172330;border-color:#ff9900}
+body[data-theme="dark"] .volver-arriba{background:#243342;color:#e8edf3}
+body[data-theme="dark"] .sin-resultados{background:#243342;border-color:#64788c;color:#e8edf3}
+body[data-theme="dark"] .sidebar-note,body[data-theme="dark"] .nota-lateral,body[data-theme="dark"] #resultadoBusqueda{color:#c5d1dd}
+@media(max-width:620px){.preferencias{align-items:stretch}.grupo-controles{justify-content:space-between}.entrada-cabecera{flex-wrap:wrap}.entrada-cabecera h2{flex-basis:100%}.boton-favorito{width:100%;border-left:0;border-top:1px solid #54718e;text-align:left}}

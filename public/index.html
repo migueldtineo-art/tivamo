@@ -18,6 +18,18 @@
         </section>
       </aside>
       <section id="contenido">
+        <div class="preferencias" aria-label="Preferencias de visualización">
+          <button id="toggleFavoritos" class="control-preferencia" type="button" aria-pressed="false">★ Favoritos (0)</button>
+          <div class="grupo-controles">
+            <button id="toggleTema" class="control-preferencia" type="button" aria-label="Activar modo oscuro">☾ Modo oscuro</button>
+            <div class="tamano-letra" aria-label="Tamaño de letra">
+              <span>Letra</span>
+              <button id="letraMenos" class="control-preferencia control-letra" type="button" aria-label="Reducir tamaño de letra">A−</button>
+              <button id="letraNormal" class="control-preferencia control-letra" type="button" aria-label="Restablecer tamaño de letra">A</button>
+              <button id="letraMas" class="control-preferencia control-letra" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+            </div>
+          </div>
+        </div>
         <div class="buscador">
           <label for="busqueda">Buscar publicaciones</label>
           <input id="busqueda" type="search" placeholder="Escribe una palabra o título..." autocomplete="off">
@@ -51,11 +63,49 @@
     const imageViewer = document.getElementById('visorImagen');
     const viewerImage = document.getElementById('imagenAmpliada');
     const viewerClose = document.getElementById('cerrarVisor');
+    const favoritesToggle = document.getElementById('toggleFavoritos');
+    const themeToggle = document.getElementById('toggleTema');
+    const fontMinus = document.getElementById('letraMenos');
+    const fontNormal = document.getElementById('letraNormal');
+    const fontPlus = document.getElementById('letraMas');
     const PER_PAGE = 10;
+    const FAVORITES_KEY = 'tivamo-favoritos-v1';
+    const THEME_KEY = 'tivamo-tema-v1';
+    const FONT_KEY = 'tivamo-tamano-letra-v1';
+    let favorites = loadStoredFavorites();
+    let showingFavorites = false;
+    let fontScale = loadFontScale();
     let allPosts = [];
     let filteredPosts = [];
     let currentPage = 1;
 
+    function loadStoredFavorites() {
+      try { const value = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]'); return new Set(Array.isArray(value) ? value.map(String) : []); }
+      catch { return new Set(); }
+    }
+    function saveFavorites() {
+      try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); } catch {}
+    }
+    function loadFontScale() {
+      try { const value = Number(localStorage.getItem(FONT_KEY)); return [0.9, 1, 1.1, 1.2].includes(value) ? value : 1; }
+      catch { return 1; }
+    }
+    function applyFontScale() {
+      document.documentElement.style.setProperty('--font-scale', String(fontScale));
+      try { localStorage.setItem(FONT_KEY, String(fontScale)); } catch {}
+    }
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      document.body.dataset.theme = dark ? 'dark' : 'light';
+      themeToggle.textContent = dark ? '☀ Modo claro' : '☾ Modo oscuro';
+      themeToggle.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro');
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch {}
+    }
+    function updateFavoritesControl() {
+      favoritesToggle.textContent = `★ Favoritos (${favorites.size})`;
+      favoritesToggle.setAttribute('aria-pressed', String(showingFavorites));
+      favoritesToggle.classList.toggle('seleccionado', showingFavorites);
+    }
     function normalize(value) {
       return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
     }
@@ -152,13 +202,25 @@
       for (const post of visible) {
         const article = document.createElement('article'); article.className = 'entrada';
         article.id = `publicacion-${post.id}`;
+        const heading = document.createElement('div'); heading.className = 'entrada-cabecera';
         const title = document.createElement('h2'); title.textContent = post.title;
+        const favoriteButton = document.createElement('button');
+        favoriteButton.type = 'button'; favoriteButton.className = 'boton-favorito' + (favorites.has(String(post.id)) ? ' es-favorito' : '');
+        favoriteButton.textContent = favorites.has(String(post.id)) ? '★ Guardado' : '☆ Favorito';
+        favoriteButton.setAttribute('aria-pressed', String(favorites.has(String(post.id))));
+        favoriteButton.setAttribute('aria-label', favorites.has(String(post.id)) ? 'Quitar de favoritos' : 'Añadir a favoritos');
+        favoriteButton.addEventListener('click', () => {
+          const id = String(post.id);
+          if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+          saveFavorites(); updateFavoritesControl(); filterPosts();
+        });
+        heading.append(title, favoriteButton);
         const date = document.createElement('div'); date.className = 'fecha'; date.textContent = post.created_at || '';
         const content = document.createElement('div'); content.className = 'texto';
         for (const line of String(post.body || '').split(/\r?\n/)) {
           if (line.trim()) { const p = document.createElement('p'); appendRichText(p, line); content.append(p); }
         }
-        article.append(title, date, content); host.append(article);
+        article.append(heading, date, content); host.append(article);
       }
       const from = total ? first + 1 : 0;
       const to = Math.min(first + PER_PAGE, total);
@@ -193,12 +255,24 @@
 
     function filterPosts() {
       const query = normalize(searchInput.value.trim());
-      filteredPosts = query ? allPosts.filter(post => normalize(`${post.title || ''} ${post.body || ''}`).includes(query)) : [...allPosts];
+      filteredPosts = allPosts.filter(post => {
+        const matchesQuery = !query || normalize(`${post.title || ''} ${post.body || ''}`).includes(query);
+        const matchesFavorite = !showingFavorites || favorites.has(String(post.id));
+        return matchesQuery && matchesFavorite;
+      });
       currentPage = 1;
       renderPosts();
     }
 
     searchInput.addEventListener('input', filterPosts);
+    favoritesToggle.addEventListener('click', () => { showingFavorites = !showingFavorites; updateFavoritesControl(); filterPosts(); });
+    themeToggle.addEventListener('click', () => applyTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
+    fontMinus.addEventListener('click', () => { fontScale = Math.max(0.9, Math.round((fontScale - 0.1) * 10) / 10); applyFontScale(); });
+    fontNormal.addEventListener('click', () => { fontScale = 1; applyFontScale(); });
+    fontPlus.addEventListener('click', () => { fontScale = Math.min(1.2, Math.round((fontScale + 0.1) * 10) / 10); applyFontScale(); });
+    applyFontScale();
+    try { applyTheme(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'); } catch { applyTheme('light'); }
+    updateFavoritesControl();
     viewerClose.addEventListener('click', () => { imageViewer.hidden = true; viewerImage.src = ''; });
     imageViewer.addEventListener('click', e => { if (e.target === imageViewer) viewerClose.click(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !imageViewer.hidden) viewerClose.click(); });
