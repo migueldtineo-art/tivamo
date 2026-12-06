@@ -132,3 +132,12 @@ body[data-theme="dark"] .volver-arriba{background:#243342;color:#e8edf3}
 body[data-theme="dark"] .sin-resultados{background:#243342;border-color:#64788c;color:#e8edf3}
 body[data-theme="dark"] .sidebar-note,body[data-theme="dark"] .nota-lateral,body[data-theme="dark"] #resultadoBusqueda{color:#c5d1dd}
 @media(max-width:620px){.preferencias{align-items:stretch}.grupo-controles{justify-content:space-between}.entrada-cabecera{flex-wrap:wrap}.entrada-cabecera h2{flex-basis:100%}.boton-favorito{width:100%;border-left:0;border-top:1px solid #54718e;text-align:left}}
+
+/* Videos de YouTube y compartir publicaciones */
+.video-youtube{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;margin:10px 0;background:#111;overflow:hidden}
+.video-youtube iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.boton-compartir{flex:none;border:0;border-left:1px solid #54718e;background:#003366;color:#fff;padding:6px 9px;font:11px Verdana,Tahoma,Arial,sans-serif;cursor:pointer}
+.boton-compartir:hover{background:#ff9900;color:#003366}
+body[data-theme="dark"] .boton-compartir{background:#102b45;color:#fff;border-color:#536477}
+body[data-theme="dark"] .boton-compartir:hover{background:#ff9900;color:#172330}
+@media(max-width:620px){.boton-compartir{width:100%;border-left:0;border-top:1px solid #54718e;text-align:left}}

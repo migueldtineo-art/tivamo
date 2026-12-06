@@ -154,6 +154,45 @@
       }
     }
 
+    function youtubeVideoId(value) {
+      try {
+        const url = new URL(value);
+        const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '');
+        let id = '';
+        if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+        else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+          if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+          else if (/^\/(?:embed|shorts|live)\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
+        }
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+      } catch { return null; }
+    }
+
+    async function sharePost(post) {
+      const url = new URL(location.href);
+      url.search = '';
+      url.searchParams.set('post', String(post.id));
+      url.hash = '';
+      const shareData = { title: post.title || 'Publicación de TIVAMO', text: `Mira esta publicación en TIVAMO: ${post.title || ''}`, url: url.href };
+      try {
+        if (navigator.share) await navigator.share(shareData);
+        else if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url.href);
+          alert('Enlace de la publicación copiado.');
+        } else {
+          window.prompt('Copia el enlace de esta publicación:', url.href);
+        }
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url.href);
+            alert('Enlace de la publicación copiado.');
+          } else window.prompt('Copia el enlace de esta publicación:', url.href);
+        } catch { window.prompt('Copia el enlace de esta publicación:', url.href); }
+      }
+    }
+
     function appendRichText(container, text) {
       const urlPattern = /https?:\/\/[^\s<>"']+/gi;
       const imageExtensions = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i;
@@ -170,6 +209,20 @@
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
           container.append(document.createTextNode(rawUrl + trailing)); cursor = match.index + match[0].length; continue;
         }
+        const videoId = youtubeVideoId(parsed.href);
+        if (videoId) {
+          const videoFrame = document.createElement('div');
+          videoFrame.className = 'video-youtube';
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
+          iframe.title = 'Video de YouTube';
+          iframe.loading = 'lazy';
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          iframe.allowFullscreen = true;
+          videoFrame.append(iframe);
+          container.append(videoFrame);
+        } else {
         const link = document.createElement('a');
         link.href = parsed.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
         if (imageExtensions.test(parsed.pathname)) {
@@ -181,6 +234,7 @@
           }, { once: true });
         } else { link.textContent = rawUrl; link.className = 'enlace-publicacion'; }
         container.append(link);
+        }
         if (trailing) container.append(document.createTextNode(trailing));
         cursor = match.index + match[0].length;
       }
@@ -214,7 +268,12 @@
           if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
           saveFavorites(); updateFavoritesControl(); filterPosts();
         });
-        heading.append(title, favoriteButton);
+        const shareButton = document.createElement('button');
+        shareButton.type = 'button'; shareButton.className = 'boton-compartir';
+        shareButton.textContent = '↗ Compartir';
+        shareButton.setAttribute('aria-label', `Compartir publicación: ${post.title || ''}`);
+        shareButton.addEventListener('click', () => sharePost(post));
+        heading.append(title, favoriteButton, shareButton);
         const date = document.createElement('div'); date.className = 'fecha'; date.textContent = post.created_at || '';
         const content = document.createElement('div'); content.className = 'texto';
         for (const line of String(post.body || '').split(/\r?\n/)) {
@@ -283,6 +342,15 @@
         if (!response.ok) throw new Error('No se pudieron cargar las publicaciones.');
         allPosts = await response.json();
         renderGallery(); filterPosts();
+        const requestedPostId = new URLSearchParams(location.search).get('post');
+        if (requestedPostId) {
+          const targetIndex = filteredPosts.findIndex(post => String(post.id) === requestedPostId);
+          if (targetIndex >= 0) {
+            currentPage = Math.floor(targetIndex / PER_PAGE) + 1;
+            renderPosts();
+            requestAnimationFrame(() => document.getElementById(`publicacion-${requestedPostId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+          }
+        }
       } catch {
         searchStatus.textContent = ''; host.textContent = 'No se pudieron cargar las publicaciones.';
       }

@@ -1,4 +1,4 @@
-TIVAMO - Galería, paneles laterales, paginación y preferencias
+TIVAMO - Favoritos, preferencias, compartir y videos de YouTube
 
 Incluye:
 - Galería automática de imágenes encontradas en las publicaciones.
@@ -8,6 +8,9 @@ Incluye:
 - Favoritos: guardar publicaciones y consultar la lista de favoritas. Se almacenan localmente en cada navegador.
 - Modo claro predeterminado y opción para cambiar a modo oscuro. La preferencia queda guardada en el navegador.
 - Ajuste de tamaño de letra con botones A−, A y A+. La preferencia queda guardada en el navegador.
+- Compartir publicación: botón individual en cada publicación. Usa el menú nativo para compartir cuando está disponible; si no, copia o permite copiar el enlace.
+- Enlaces compartibles individuales: al abrir el enlace, TIVAMO localiza la publicación y se desplaza hasta ella.
+- Videos de YouTube incrustados automáticamente al pegar enlaces de youtube.com, youtu.be, Shorts, enlaces /embed/ y /live/ en el contenido de una publicación.
 - Diseño adaptable a móviles.
 
 INSTALACIÓN (solo GitHub):
@@ -18,4 +21,5 @@ INSTALACIÓN (solo GitHub):
 
 No modifica src/index.js, wrangler.toml, D1, secretos ni configuración de Cloudflare.
 Los favoritos y las preferencias se guardan en el navegador del visitante; no se sincronizan entre dispositivos.
+Los videos se muestran mediante el reproductor incrustado de YouTube. Algunos videos pueden impedir la reproducción incrustada por decisión de su propietario o por restricciones de edad/región.
 La galería detecta enlaces directos a imágenes dentro del texto de las publicaciones.
