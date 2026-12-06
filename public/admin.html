@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administrar TIVAMO</title><link rel="stylesheet" href="/style.css"></head>
+<title>Administrar TIVAMO</title><style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#1b4770;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 1px,transparent 1px,transparent 5px);font:12px Tahoma,Verdana,Arial,sans-serif;color:#172330}
+#contenedor{width:min(1200px,100%);margin:0 auto;background:#fff;border:3px ridge #d4dce5}
+#cabecera{min-height:150px;padding:35px 15px;display:flex;align-items:center;justify-content:center;text-align:center;background-color:#164675;background-image:url("https://cdn.discordapp.com/attachments/1432954654798385165/1579146577786970223/images.png?ex=6b16c65b&is=6b1574db&hm=59f890c35e04d03e4e56dc6d2124d28058f35c8eaad750d71c361de01d7036c0&");background-position:center;background-size:cover;border-bottom:3px ridge #b8c5d3}
+#cabecera h1{margin:0;color:#fff;font:bold 36px "Trebuchet MS",Verdana,sans-serif;text-shadow:2px 2px 4px #000,0 0 6px #000}
+#contenido{padding:12px}
+h2{font-size:14px;color:#fff;background:linear-gradient(#3976a8,#164675 55%,#0c3152);border:1px outset #7898b5;padding:7px 9px;margin:12px 0 8px}
+.toolbar,.actions,.editor-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.toolbar{justify-content:space-between;padding:7px;background:#e8f0f8;border:2px groove #b6c7d8}
+.btn{display:inline-block;padding:7px 10px;border:2px outset #d7e0e9;border-radius:0;background:#164675;color:#fff;text-decoration:none;cursor:pointer;font:12px Tahoma,Verdana,Arial,sans-serif}
+.btn:hover{filter:brightness(1.12)}.btn.orange{background:#c66b12}.btn.danger{background:#9b2424}.btn.light{background:#e5edf5;color:#173c60}
+.panel{border:2px groove #b6c7d8;background:#f3f7fb;padding:12px;margin:8px 0 14px}
+label{display:block;font-weight:bold;color:#164675;margin:8px 0 4px}
+input,textarea{display:block;width:100%;padding:8px;border:2px inset #c5d0dc;border-radius:0;background:#fff;color:#172330;font:12px Tahoma,Verdana,Arial,sans-serif;margin:4px 0 12px}
+textarea{min-height:220px;resize:vertical;line-height:1.5}
+.admin-columns{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px;align-items:start}
+.admin-side .panel{background:#e8f0f8}.hint{font-size:11px;color:#526273;line-height:1.5}
+#message{color:#176b39;font-weight:bold}#backupMessage{font-weight:bold}[hidden]{display:none!important}
+#list .panel{background:#fff}.post-item{border:2px groove #b6c7d8;background:#fff;margin:8px 0;padding:10px}.post-item h3{margin:0 0 6px;color:#164675}
+@media(max-width:700px){body{padding:5px}#cabecera{min-height:120px}.admin-columns{grid-template-columns:1fr}.toolbar{align-items:flex-start}}
+</style></head>
 <body><main id="contenedor">
 <header id="cabecera"><h1>TIVAMO</h1></header><section id="contenido">
 <div class="toolbar"><strong>Panel de administración</strong><a class="btn light" href="/">Ver página pública</a></div>
