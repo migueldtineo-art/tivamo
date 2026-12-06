@@ -18,3 +18,32 @@ textarea{min-height:170px;resize:vertical}label{font-weight:bold}#message{color:
 .buscador input{margin:0;width:100%;background:#fff}
 #resultadoBusqueda{font-size:11px;color:#445;margin:7px 0 0}
 .sin-resultados{padding:12px;border:1px dashed #99b3cc;background:#f7f9fc}
+
+
+/* Enlaces dentro de las publicaciones */
+.texto a.enlace-publicacion {
+  color: #064f9e;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.texto a.enlace-publicacion:hover {
+  color: #cc6600;
+}
+.texto a.enlace-publicacion:focus-visible {
+  outline: 2px solid #cc6600;
+  outline-offset: 2px;
+}
+.texto a.enlace-imagen {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px 0;
+}
+.texto img.imagen-publicacion {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  height: auto;
+  width: auto;
+  border: 1px solid #99b3cc;
+}

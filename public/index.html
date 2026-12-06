@@ -31,6 +31,85 @@
         .toLocaleLowerCase('es');
     }
 
+
+    // Convierte URLs escritas como texto en enlaces seguros.
+    // Si la URL termina en una extensión de imagen, muestra la imagen en su lugar.
+    function appendRichText(container, text) {
+      const urlPattern = /https?:\/\/[^\s<>"']+/gi;
+      const imageExtensions = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i;
+      let cursor = 0;
+      let match;
+
+      while ((match = urlPattern.exec(text)) !== null) {
+        let rawUrl = match[0];
+        let trailing = '';
+
+        // Separa puntuación final para no incluirla accidentalmente en el enlace.
+        while (/[.,!?;:)\]}]$/.test(rawUrl)) {
+          trailing = rawUrl.slice(-1) + trailing;
+          rawUrl = rawUrl.slice(0, -1);
+        }
+
+        if (!rawUrl) continue;
+
+        container.append(document.createTextNode(text.slice(cursor, match.index)));
+
+        let parsed;
+        try {
+          parsed = new URL(rawUrl);
+        } catch {
+          container.append(document.createTextNode(rawUrl));
+          container.append(document.createTextNode(trailing));
+          cursor = match.index + match[0].length;
+          continue;
+        }
+
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          container.append(document.createTextNode(rawUrl + trailing));
+          cursor = match.index + match[0].length;
+          continue;
+        }
+
+        const link = document.createElement('a');
+        link.href = parsed.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = 'Abrir enlace en una pestaña nueva';
+
+        if (imageExtensions.test(parsed.pathname)) {
+          const image = document.createElement('img');
+          image.src = parsed.href;
+          image.alt = 'Imagen de la publicación';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.className = 'imagen-publicacion';
+
+          link.classList.add('enlace-imagen');
+          link.title = 'Abrir imagen en tamaño completo';
+          link.append(image);
+
+          image.addEventListener('error', () => {
+            const fallback = document.createElement('a');
+            fallback.href = parsed.href;
+            fallback.target = '_blank';
+            fallback.rel = 'noopener noreferrer';
+            fallback.textContent = rawUrl;
+            fallback.className = 'enlace-publicacion';
+            link.replaceWith(fallback);
+          }, { once: true });
+        } else {
+          link.textContent = rawUrl;
+          link.className = 'enlace-publicacion';
+        }
+
+        container.append(link);
+        if (trailing) container.append(document.createTextNode(trailing));
+        cursor = match.index + match[0].length;
+      }
+
+      container.append(document.createTextNode(text.slice(cursor)));
+    }
+
     function renderPosts(posts) {
       host.replaceChildren();
       if (!posts.length) {
@@ -59,7 +138,7 @@
         for (const line of String(post.body || '').split(/\r?\n/)) {
           if (line.trim()) {
             const paragraph = document.createElement('p');
-            paragraph.textContent = line;
+            appendRichText(paragraph, line);
             content.append(paragraph);
           }
         }
