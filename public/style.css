@@ -144,3 +144,109 @@ body[data-theme="dark"] .boton-compartir:hover{background:#ff9900;color:#172330}
 
 /* Encabezado más alto para dar mayor presencia vertical a la imagen */
 @media(max-width:620px){#cabecera{min-height:130px;padding:42px 12px}}
+
+
+/* Estilo clásico: portal personal de principios de los 2000 */
+body{
+  background-color:#1b4770;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 1px,transparent 1px,transparent 5px);
+  font-family:Tahoma,Verdana,Arial,sans-serif;
+  font-size:12px;
+}
+#contenedor{
+  border:3px ridge #d4dce5;
+  background:#fff;
+}
+#cabecera{
+  border-bottom:3px ridge #b8c5d3;
+}
+.layout-principal{gap:10px;padding:10px}
+.bloque-lateral{
+  background:#e8f0f8;
+  border:2px groove #b6c7d8;
+  padding:9px;
+}
+.titulo-lateral{
+  background:#164675;
+  border:1px outset #6f91b2;
+  font-family:Tahoma,Verdana,sans-serif;
+  letter-spacing:.2px;
+}
+.entrada{
+  border:2px groove #aebed0;
+  background:#fff;
+}
+.entrada h2{
+  background:#164675;
+  border-bottom:1px solid #0a2d4d;
+  font-family:Tahoma,Verdana,sans-serif;
+  font-size:13px;
+}
+.fecha{
+  background:#dce9f6;
+  border-bottom:1px dotted #9aafc5;
+  color:#34495e;
+}
+.texto{line-height:1.55}
+.texto a.enlace-publicacion{color:#0000cc}
+.texto a.enlace-publicacion:visited{color:#551a8b}
+.texto a.enlace-publicacion:hover{color:#cc3300}
+.btn,.control-preferencia,.pagina,.boton-favorito,.boton-compartir{
+  border:2px outset #d7e0e9;
+  border-radius:0;
+  box-shadow:none;
+  font-family:Tahoma,Verdana,Arial,sans-serif;
+}
+.btn{background:#164675;color:#fff;padding:6px 10px}
+.btn.orange{background:#c66b12}
+.btn.light{background:#e5edf5;color:#173c60}
+.btn.danger{background:#9b2424}
+.control-preferencia,.pagina{background:#e5edf5;color:#173c60}
+.preferencias,.buscador{
+  background:#e8f0f8;
+  border:2px groove #b6c7d8;
+}
+.buscador label{color:#164675}
+input,textarea{
+  border:2px inset #c5d0dc;
+  border-radius:0;
+  font-family:Tahoma,Verdana,Arial,sans-serif;
+  font-size:12px;
+}
+.contador{border:2px inset #c5d0dc}
+.volver-arriba{
+  background:#e5edf5;
+  border:2px outset #d7e0e9;
+  text-decoration:underline;
+}
+.pagina{border-radius:0}
+.pagina:hover:not(:disabled),.pagina.activa{
+  background:#164675;
+  border-color:#164675;
+}
+.miniatura-galeria{border:2px inset #c5d0dc}
+.panel{border:2px groove #b6c7d8;background:#fff}
+.admin-side .panel{background:#f3f7fb}
+.hint,.nota-lateral,.sidebar-note{font-family:Tahoma,Verdana,Arial,sans-serif}
+.pie-volver{border-top:1px dotted #9aafc5;padding-top:10px}
+body[data-theme="dark"]{
+  background-color:#101923;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 1px,transparent 5px);
+}
+body[data-theme="dark"] .bloque-lateral,
+body[data-theme="dark"] .buscador,
+body[data-theme="dark"] .preferencias{border:2px groove #536477}
+body[data-theme="dark"] .entrada,
+body[data-theme="dark"] .panel{border:2px groove #536477;background:#1b2733}
+body[data-theme="dark"] .fecha{border-color:#536477}
+body[data-theme="dark"] .btn,
+body[data-theme="dark"] .control-preferencia,
+body[data-theme="dark"] .pagina,
+body[data-theme="dark"] .boton-favorito,
+body[data-theme="dark"] .boton-compartir{border:2px outset #64788c}
+body[data-theme="dark"] input,
+body[data-theme="dark"] textarea{border:2px inset #64788c}
+body[data-theme="dark"] .volver-arriba{border:2px outset #64788c}
+@media(max-width:620px){
+  .layout-principal{padding:8px;gap:8px}
+}
