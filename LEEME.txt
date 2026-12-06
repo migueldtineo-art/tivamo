@@ -1,0 +1,8 @@
+ACTUALIZACION SOLO GITHUB
+
+Sube y reemplaza únicamente estos tres archivos dentro de la carpeta public del repositorio: admin.html, admin.js y style.css.
+No modifiques Cloudflare, D1, variables, secretos, Worker ni wrangler.toml.
+
+Incluye editor con inserción rápida de enlaces e imágenes, borradores guardados en el navegador actual, exportación JSON e importación que añade publicaciones usando la API existente.
+
+No incluye programación automática, estadísticas globales ni panel de actividad, porque requieren cambios en el Worker/base de datos y configuración adicional en Cloudflare.

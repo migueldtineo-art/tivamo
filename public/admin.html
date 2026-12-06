@@ -6,11 +6,36 @@
 <div class="toolbar"><strong>Panel de administración</strong><a class="btn light" href="/">Ver página pública</a></div>
 <section id="login" class="panel"><h2>Acceso al administrador</h2>
 <form id="loginForm"><label for="password">Contraseña</label><input id="password" type="password" required><button class="btn orange">Entrar</button></form></section>
-<section id="manager" hidden><h2 id="formTitle">Nueva publicación</h2>
-<form id="postForm" class="panel"><label for="title">Título</label><input id="title" maxlength="160" required>
+<section id="manager" hidden>
+<div class="admin-columns">
+<section class="admin-main">
+<h2 id="formTitle">Nueva publicación</h2>
+<form id="postForm" class="panel">
+<label for="title">Título</label><input id="title" maxlength="160" required>
+<label>Herramientas del editor</label>
+<div class="editor-tools">
+<button class="btn light" type="button" id="insertLink">Insertar enlace</button>
+<button class="btn light" type="button" id="insertImage">Insertar imagen</button>
+<button class="btn light" type="button" id="insertSeparator">Separador</button>
+</div>
 <label for="body">Contenido</label><textarea id="body" required></textarea>
-<div class="actions"><button class="btn orange">Publicar</button>
+<p class="hint">Pega enlaces normales o enlaces directos de imágenes. Los enlaces e imágenes se mostrarán automáticamente en la página pública.</p>
+<div class="actions"><button class="btn orange" id="publishButton">Publicar</button>
+<button class="btn light" type="button" id="saveDraft">Guardar borrador en este navegador</button>
 <button class="btn light" type="button" id="cancelEdit" hidden>Cancelar edición</button>
-<button class="btn light" type="button" id="logout">Cerrar sesión</button></div><p id="message" role="status"></p></form>
-<h2>Publicaciones existentes</h2><div id="list"></div></section>
-</section></main><script src="/admin.js"></script></body></html>
+<button class="btn light" type="button" id="logout">Cerrar sesión</button></div><p id="message" role="status"></p>
+</form>
+<h2>Borrador local</h2><div class="panel" id="draftPanel"><p id="draftStatus">No hay borrador guardado en este navegador.</p><div class="actions"><button class="btn light" type="button" id="loadDraft">Cargar borrador</button><button class="btn danger" type="button" id="deleteDraft">Eliminar borrador</button></div></div>
+<h2>Publicaciones existentes</h2><div id="list"></div>
+</section>
+<aside class="admin-side">
+<h2>Copias de seguridad</h2><div class="panel">
+<p>Exporta todas las publicaciones a un archivo JSON. Puedes restaurarlo después desde este panel.</p>
+<button class="btn light" type="button" id="exportBackup">Exportar copia</button>
+<label for="importFile">Importar copia JSON</label><input id="importFile" type="file" accept="application/json,.json">
+<button class="btn orange" type="button" id="importBackup">Importar publicaciones</button>
+<p class="hint">La importación añade las publicaciones del archivo; no elimina las existentes.</p>
+<p id="backupMessage" role="status"></p>
+</div></aside>
+</div>
+</section></section></main><script src="/admin.js"></script></body></html>

@@ -1,41 +1,22 @@
 const $=id=>document.getElementById(id);
 let editingId=null;
-async function api(url,options={}){
- const response=await fetch(url,options);
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||'Ha ocurrido un error.');
- return data;
-}
-function message(text){$('message').textContent=text;}
-async function loadPosts(){
- try{
-  const posts=await api('/api/posts');const list=$('list');list.replaceChildren();
-  for(const post of posts){
-   const panel=document.createElement('div');panel.className='panel';
-   const title=document.createElement('strong');title.textContent=post.title;
-   const date=document.createElement('p');date.textContent=post.created_at;
-   const actions=document.createElement('div');actions.className='actions';
-   const edit=document.createElement('button');edit.className='btn light';edit.textContent='Editar';
-   edit.onclick=()=>{editingId=post.id;$('title').value=post.title;$('body').value=post.body;$('formTitle').textContent='Editar publicación';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});};
-   const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';
-   del.onclick=async()=>{if(confirm('¿Eliminar esta publicación?')){try{await api('/api/posts/'+post.id,{method:'DELETE'});await loadPosts();}catch(e){alert(e.message);}}};
-   actions.append(edit,del);panel.append(title,date,actions);list.append(panel);
-  }
- }catch(e){message(e.message);}
-}
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();
- try{await api('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('password').value})});$('login').hidden=true;$('manager').hidden=false;loadPosts();}
- catch(error){alert(error.message);}
-});
-$('postForm').addEventListener('submit',async e=>{
- e.preventDefault();
- try{
-  const payload={title:$('title').value,body:$('body').value};
-  if(editingId){await api('/api/posts/'+editingId,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});}
-  else{await api('/api/posts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});}
-  $('postForm').reset();editingId=null;$('formTitle').textContent='Nueva publicación';$('cancelEdit').hidden=true;message('Publicación guardada.');await loadPosts();
- }catch(error){message(error.message);}
-});
-$('cancelEdit').onclick=()=>{editingId=null;$('postForm').reset();$('formTitle').textContent='Nueva publicación';$('cancelEdit').hidden=true;};
+const DRAFT_KEY='tivamo_local_draft_v1';
+async function api(url,options={}){const r=await fetch(url,options);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Ha ocurrido un error.');return d;}
+function message(t){$('message').textContent=t;}
+function insertAtCursor(text){const el=$('body'),start=el.selectionStart,end=el.selectionEnd;el.setRangeText(text,start,end,'end');el.focus();}
+function askAndInsert(label,prefix=''){const value=prompt(label);if(value&&value.trim())insertAtCursor(prefix+value.trim());}
+$('insertLink').onclick=()=>askAndInsert('Pega la dirección web que quieres insertar:');
+$('insertImage').onclick=()=>askAndInsert('Pega el enlace directo de la imagen:');
+$('insertSeparator').onclick=()=>insertAtCursor('\\n--------------------\\n');
+function resetEditor(){editingId=null;$('postForm').reset();$('formTitle').textContent='Nueva publicación';$('publishButton').textContent='Publicar';$('cancelEdit').hidden=true;}
+async function loadPosts(){try{const posts=await api('/api/posts');const list=$('list');list.replaceChildren();for(const post of posts){const panel=document.createElement('div');panel.className='panel';const title=document.createElement('strong');title.textContent=post.title;const date=document.createElement('p');date.textContent=post.created_at||'';const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='btn light';edit.textContent='Editar';edit.onclick=()=>{editingId=post.id;$('title').value=post.title;$('body').value=post.body;$('formTitle').textContent='Editar publicación';$('publishButton').textContent='Guardar cambios';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'});};const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=async()=>{if(confirm('¿Eliminar esta publicación?')){try{await api('/api/posts/'+post.id,{method:'DELETE'});await loadPosts();}catch(e){alert(e.message);}}};actions.append(edit,del);panel.append(title,date,actions);list.append(panel);}}catch(e){message(e.message);}}
+function updateDraftStatus(){const d=localStorage.getItem(DRAFT_KEY);$('draftStatus').textContent=d?'Hay un borrador guardado localmente en este navegador.':'No hay borrador guardado en este navegador.';}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('password').value})});$('login').hidden=true;$('manager').hidden=false;loadPosts();updateDraftStatus();}catch(error){alert(error.message);}});
+$('postForm').addEventListener('submit',async e=>{e.preventDefault();try{const payload={title:$('title').value,body:$('body').value};if(editingId)await api('/api/posts/'+editingId,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});else await api('/api/posts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});resetEditor();localStorage.removeItem(DRAFT_KEY);updateDraftStatus();message('Publicación guardada correctamente.');await loadPosts();}catch(error){message(error.message);}});
+$('saveDraft').onclick=()=>{const title=$('title').value.trim(),body=$('body').value.trim();if(!title&&!body){message('Escribe algo antes de guardar el borrador.');return;}localStorage.setItem(DRAFT_KEY,JSON.stringify({title,body,savedAt:new Date().toISOString()}));updateDraftStatus();message('Borrador guardado en este navegador.');};
+$('loadDraft').onclick=()=>{const raw=localStorage.getItem(DRAFT_KEY);if(!raw){message('No hay borrador guardado.');return;}try{const d=JSON.parse(raw);resetEditor();$('title').value=d.title||'';$('body').value=d.body||'';message('Borrador cargado.');}catch{message('El borrador local no se pudo leer.');}};
+$('deleteDraft').onclick=()=>{localStorage.removeItem(DRAFT_KEY);updateDraftStatus();message('Borrador local eliminado.');};
+$('cancelEdit').onclick=resetEditor;
 $('logout').onclick=async()=>{await api('/api/logout',{method:'POST'});location.reload();};
+$('exportBackup').onclick=async()=>{try{const posts=await api('/api/posts');const backup={format:'tivamo-backup-v1',exportedAt:new Date().toISOString(),posts};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tivamo-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);$('backupMessage').textContent='Copia exportada.';}catch(e){$('backupMessage').textContent=e.message;}};
+$('importBackup').onclick=async()=>{const file=$('importFile').files[0];if(!file){$('backupMessage').textContent='Selecciona un archivo JSON.';return;}if(!confirm('Se añadirán las publicaciones del archivo. ¿Continuar?'))return;try{const data=JSON.parse(await file.text());if(data.format!=='tivamo-backup-v1'||!Array.isArray(data.posts))throw new Error('El archivo no parece una copia válida de TIVAMO.');let count=0;for(const p of data.posts){if(!p.title||!p.body)continue;await api('/api/posts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:p.title,body:p.body})});count++;} $('backupMessage').textContent=`Se importaron ${count} publicaciones.`;await loadPosts();}catch(e){$('backupMessage').textContent='No se pudo importar: '+e.message;}};
