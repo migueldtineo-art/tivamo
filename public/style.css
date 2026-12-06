@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 body{background:#003366;font:13px Verdana,Tahoma,Arial,sans-serif;color:#000;margin:0;padding:10px}
 #contenedor{width:800px;max-width:100%;margin:0 auto;background:#fff;border:3px outset #ccc}
-#cabecera{background-color:#ff9900;background-image:url("https://cdn.discordapp.com/attachments/1432954654798385165/1579146577786970223/images.png?ex=6b16c65b&is=6b1574db&hm=59f890c35e04d03e4e56dc6d2124d28058f35c8eaad750d71c361de01d7036c0&");background-size:cover;background-position:center;background-repeat:no-repeat;border-bottom:3px solid #cc6600;text-align:center;padding:15px}
+#cabecera{background-color:#ff9900;background-image:url("https://cdn.discordapp.com/attachments/1432954654798385165/1579146577786970223/images.png?ex=6b16c65b&is=6b1574db&hm=59f890c35e04d03e4e56dc6d2124d28058f35c8eaad750d71c361de01d7036c0&");background-size:cover;background-position:center;background-repeat:no-repeat;border-bottom:3px solid #cc6600;text-align:center;padding:55px 15px;min-height:150px;display:flex;align-items:center;justify-content:center}
 #cabecera h1{font:bold 36px "Trebuchet MS",Verdana,sans-serif;color:#fff;margin:0;text-shadow:2px 2px 4px #000,0 0 6px #000}
 #contenido{padding:15px}.entrada{margin-bottom:20px;border:1px solid #99b3cc}
 .entrada h2{background:#003366;color:#fff;font-size:14px;margin:0;padding:7px 8px}
@@ -141,3 +141,6 @@ body[data-theme="dark"] .sidebar-note,body[data-theme="dark"] .nota-lateral,body
 body[data-theme="dark"] .boton-compartir{background:#102b45;color:#fff;border-color:#536477}
 body[data-theme="dark"] .boton-compartir:hover{background:#ff9900;color:#172330}
 @media(max-width:620px){.boton-compartir{width:100%;border-left:0;border-top:1px solid #54718e;text-align:left}}
+
+/* Encabezado más alto para dar mayor presencia vertical a la imagen */
+@media(max-width:620px){#cabecera{min-height:130px;padding:42px 12px}}
