@@ -8,174 +8,216 @@
 </head>
 <body>
   <main id="contenedor">
-    <header id="cabecera"><h1>TIVAMO</h1></header>
-    <section id="contenido">
-      <div class="buscador">
-        <label for="busqueda">Buscar publicaciones</label>
-        <input id="busqueda" type="search" placeholder="Escribe una palabra o título..." autocomplete="off">
-        <p id="resultadoBusqueda" aria-live="polite"></p>
-      </div>
-      <div id="posts" aria-live="polite">Cargando publicaciones...</div>
-    </section>
+    <header id="cabecera"><h1>TIVAMO</h1><p>Publicaciones, ideas e imágenes</p></header>
+    <div class="layout-principal">
+      <aside class="lateral lateral-izquierdo" aria-label="Galería de imágenes">
+        <section class="bloque-lateral">
+          <h2 class="titulo-lateral">Galería de imágenes</h2>
+          <div id="galeria" class="galeria">Cargando galería...</div>
+          <p class="nota-lateral">Imágenes compartidas en las publicaciones.</p>
+        </section>
+      </aside>
+      <section id="contenido">
+        <div class="buscador">
+          <label for="busqueda">Buscar publicaciones</label>
+          <input id="busqueda" type="search" placeholder="Escribe una palabra o título..." autocomplete="off">
+          <p id="resultadoBusqueda" aria-live="polite"></p>
+        </div>
+        <div id="posts" aria-live="polite">Cargando publicaciones...</div>
+        <nav id="paginacion" class="paginacion" aria-label="Páginas de publicaciones"></nav>
+      </section>
+      <aside class="lateral lateral-derecho" aria-label="Explorar TIVAMO">
+        <section class="bloque-lateral resumen-lateral">
+          <h2 class="titulo-lateral">Explorar TIVAMO</h2>
+          <div class="contador"><strong id="totalPosts">—</strong><span>Publicaciones</span></div>
+          <div class="estado-pagina" id="pageInfo">Cargando...</div>
+          <hr>
+          <h3>Consejos de búsqueda</h3>
+          <ul>
+            <li>Busca por título o palabras del contenido.</li>
+            <li>La búsqueda revisa todas las publicaciones.</li>
+            <li>Usa los números para cambiar de página.</li>
+          </ul>
+          <a class="volver-arriba" href="#cabecera">↑ Volver arriba</a>
+        </section>
+      </aside>
+    </div>
   </main>
+  <div id="visorImagen" class="visor-imagen" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+    <button id="cerrarVisor" class="cerrar-visor" type="button" aria-label="Cerrar imagen">×</button>
+    <img id="imagenAmpliada" alt="Imagen ampliada">
+  </div>
   <script>
     const host = document.getElementById('posts');
     const searchInput = document.getElementById('busqueda');
     const searchStatus = document.getElementById('resultadoBusqueda');
+    const pagination = document.getElementById('paginacion');
+    const gallery = document.getElementById('galeria');
+    const totalPosts = document.getElementById('totalPosts');
+    const pageInfo = document.getElementById('pageInfo');
+    const imageViewer = document.getElementById('visorImagen');
+    const viewerImage = document.getElementById('imagenAmpliada');
+    const viewerClose = document.getElementById('cerrarVisor');
+    const PER_PAGE = 10;
     let allPosts = [];
+    let filteredPosts = [];
+    let currentPage = 1;
 
     function normalize(value) {
-      return String(value || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase('es');
+      return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
     }
 
+    function imageUrlsFromPosts(posts) {
+      const pattern = /https?:\/\/[^\s<>"']+/gi;
+      const imageExtensions = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i;
+      const found = new Set();
+      for (const post of posts) {
+        for (const match of String(post.body || '').match(pattern) || []) {
+          let raw = match.replace(/[.,!?;:)\]}]+$/, '');
+          try {
+            const url = new URL(raw);
+            if ((url.protocol === 'http:' || url.protocol === 'https:') && imageExtensions.test(url.pathname)) found.add(url.href);
+          } catch {}
+        }
+      }
+      return [...found];
+    }
 
-    // Convierte URLs escritas como texto en enlaces seguros.
-    // Si la URL termina en una extensión de imagen, muestra la imagen en su lugar.
+    function renderGallery() {
+      gallery.replaceChildren();
+      const images = imageUrlsFromPosts(allPosts).slice(0, 12);
+      if (!images.length) {
+        const note = document.createElement('p');
+        note.className = 'sidebar-note';
+        note.textContent = 'Las imágenes compartidas dentro de las publicaciones aparecerán aquí.';
+        gallery.append(note);
+        return;
+      }
+      for (const src of images) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'miniatura-galeria';
+        button.setAttribute('aria-label', 'Ampliar imagen de la galería');
+        const img = document.createElement('img');
+        img.src = src; img.alt = 'Imagen de una publicación'; img.loading = 'lazy'; img.decoding = 'async';
+        img.addEventListener('error', () => button.remove(), { once: true });
+        button.append(img);
+        button.addEventListener('click', () => {
+          viewerImage.src = src;
+          imageViewer.hidden = false;
+          viewerClose.focus();
+        });
+        gallery.append(button);
+      }
+    }
+
     function appendRichText(container, text) {
       const urlPattern = /https?:\/\/[^\s<>"']+/gi;
       const imageExtensions = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i;
-      let cursor = 0;
-      let match;
-
+      let cursor = 0, match;
       while ((match = urlPattern.exec(text)) !== null) {
-        let rawUrl = match[0];
-        let trailing = '';
-
-        // Separa puntuación final para no incluirla accidentalmente en el enlace.
-        while (/[.,!?;:)\]}]$/.test(rawUrl)) {
-          trailing = rawUrl.slice(-1) + trailing;
-          rawUrl = rawUrl.slice(0, -1);
-        }
-
+        let rawUrl = match[0], trailing = '';
+        while (/[.,!?;:)\]}]$/.test(rawUrl)) { trailing = rawUrl.slice(-1) + trailing; rawUrl = rawUrl.slice(0, -1); }
         if (!rawUrl) continue;
-
         container.append(document.createTextNode(text.slice(cursor, match.index)));
-
         let parsed;
-        try {
-          parsed = new URL(rawUrl);
-        } catch {
-          container.append(document.createTextNode(rawUrl));
-          container.append(document.createTextNode(trailing));
-          cursor = match.index + match[0].length;
-          continue;
+        try { parsed = new URL(rawUrl); } catch {
+          container.append(document.createTextNode(rawUrl + trailing)); cursor = match.index + match[0].length; continue;
         }
-
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          container.append(document.createTextNode(rawUrl + trailing));
-          cursor = match.index + match[0].length;
-          continue;
+          container.append(document.createTextNode(rawUrl + trailing)); cursor = match.index + match[0].length; continue;
         }
-
         const link = document.createElement('a');
-        link.href = parsed.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.title = 'Abrir enlace en una pestaña nueva';
-
+        link.href = parsed.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
         if (imageExtensions.test(parsed.pathname)) {
           const image = document.createElement('img');
-          image.src = parsed.href;
-          image.alt = 'Imagen de la publicación';
-          image.loading = 'lazy';
-          image.decoding = 'async';
-          image.className = 'imagen-publicacion';
-
-          link.classList.add('enlace-imagen');
-          link.title = 'Abrir imagen en tamaño completo';
-          link.append(image);
-
+          image.src = parsed.href; image.alt = 'Imagen de la publicación'; image.loading = 'lazy'; image.decoding = 'async'; image.className = 'imagen-publicacion';
+          link.className = 'enlace-imagen'; link.title = 'Abrir imagen en tamaño completo'; link.append(image);
           image.addEventListener('error', () => {
-            const fallback = document.createElement('a');
-            fallback.href = parsed.href;
-            fallback.target = '_blank';
-            fallback.rel = 'noopener noreferrer';
-            fallback.textContent = rawUrl;
-            fallback.className = 'enlace-publicacion';
-            link.replaceWith(fallback);
+            const fallback = document.createElement('a'); fallback.href = parsed.href; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; fallback.textContent = rawUrl; fallback.className = 'enlace-publicacion'; link.replaceWith(fallback);
           }, { once: true });
-        } else {
-          link.textContent = rawUrl;
-          link.className = 'enlace-publicacion';
-        }
-
+        } else { link.textContent = rawUrl; link.className = 'enlace-publicacion'; }
         container.append(link);
         if (trailing) container.append(document.createTextNode(trailing));
         cursor = match.index + match[0].length;
       }
-
       container.append(document.createTextNode(text.slice(cursor)));
     }
 
-    function renderPosts(posts) {
+    function renderPosts() {
       host.replaceChildren();
-      if (!posts.length) {
-        const empty = document.createElement('p');
-        empty.className = 'sin-resultados';
-        empty.textContent = allPosts.length
-          ? 'No se encontraron publicaciones con esa búsqueda.'
-          : 'Aún no hay publicaciones.';
+      const total = filteredPosts.length;
+      const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+      currentPage = Math.min(Math.max(1, currentPage), pages);
+      const first = (currentPage - 1) * PER_PAGE;
+      const visible = filteredPosts.slice(first, first + PER_PAGE);
+      if (!visible.length) {
+        const empty = document.createElement('p'); empty.className = 'sin-resultados';
+        empty.textContent = allPosts.length ? 'No se encontraron publicaciones con esa búsqueda.' : 'Aún no hay publicaciones.';
         host.append(empty);
-        return;
       }
-
-      for (const post of posts) {
-        const article = document.createElement('article');
-        article.className = 'entrada';
-
-        const title = document.createElement('h2');
-        title.textContent = post.title;
-
-        const date = document.createElement('div');
-        date.className = 'fecha';
-        date.textContent = post.created_at || '';
-
-        const content = document.createElement('div');
-        content.className = 'texto';
+      for (const post of visible) {
+        const article = document.createElement('article'); article.className = 'entrada';
+        article.id = `publicacion-${post.id}`;
+        const title = document.createElement('h2'); title.textContent = post.title;
+        const date = document.createElement('div'); date.className = 'fecha'; date.textContent = post.created_at || '';
+        const content = document.createElement('div'); content.className = 'texto';
         for (const line of String(post.body || '').split(/\r?\n/)) {
-          if (line.trim()) {
-            const paragraph = document.createElement('p');
-            appendRichText(paragraph, line);
-            content.append(paragraph);
-          }
+          if (line.trim()) { const p = document.createElement('p'); appendRichText(p, line); content.append(p); }
         }
-
-        article.append(title, date, content);
-        host.append(article);
+        article.append(title, date, content); host.append(article);
       }
+      const from = total ? first + 1 : 0;
+      const to = Math.min(first + PER_PAGE, total);
+      searchStatus.textContent = searchInput.value.trim()
+        ? `${total} resultado${total === 1 ? '' : 's'} · mostrando ${from}-${to}`
+        : `${total} publicación${total === 1 ? '' : 'es'} · mostrando ${from}-${to}`;
+      totalPosts.textContent = String(allPosts.length);
+      pageInfo.textContent = total ? `Página ${currentPage} de ${pages}` : 'Sin resultados';
+      renderPagination(pages);
+    }
+
+    function renderPagination(totalPages) {
+      pagination.replaceChildren();
+      if (totalPages <= 1) return;
+      const addButton = (label, page, disabled=false, active=false) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pagina' + (active ? ' activa' : '');
+        b.textContent = label; b.disabled = disabled;
+        if (active) b.setAttribute('aria-current', 'page');
+        b.addEventListener('click', () => { currentPage = page; renderPosts(); document.getElementById('contenido').scrollIntoView({behavior:'smooth', block:'start'}); });
+        pagination.append(b);
+      };
+      addButton('« Anterior', currentPage - 1, currentPage === 1);
+      let pages = new Set([1, totalPages, currentPage, currentPage - 1, currentPage + 1]);
+      pages = [...pages].filter(p => p >= 1 && p <= totalPages).sort((a,b)=>a-b);
+      let previous = 0;
+      for (const p of pages) {
+        if (p - previous > 1) { const dots = document.createElement('span'); dots.className = 'puntos-pagina'; dots.textContent = '…'; pagination.append(dots); }
+        addButton(String(p), p, false, p === currentPage); previous = p;
+      }
+      addButton('Siguiente »', currentPage + 1, currentPage === totalPages);
     }
 
     function filterPosts() {
       const query = normalize(searchInput.value.trim());
-      if (!query) {
-        searchStatus.textContent = allPosts.length
-          ? `${allPosts.length} publicación${allPosts.length === 1 ? '' : 'es'}`
-          : '';
-        renderPosts(allPosts);
-        return;
-      }
-
-      const filtered = allPosts.filter(post =>
-        normalize(`${post.title || ''} ${post.body || ''}`).includes(query)
-      );
-      searchStatus.textContent = `${filtered.length} resultado${filtered.length === 1 ? '' : 's'}`;
-      renderPosts(filtered);
+      filteredPosts = query ? allPosts.filter(post => normalize(`${post.title || ''} ${post.body || ''}`).includes(query)) : [...allPosts];
+      currentPage = 1;
+      renderPosts();
     }
 
     searchInput.addEventListener('input', filterPosts);
+    viewerClose.addEventListener('click', () => { imageViewer.hidden = true; viewerImage.src = ''; });
+    imageViewer.addEventListener('click', e => { if (e.target === imageViewer) viewerClose.click(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !imageViewer.hidden) viewerClose.click(); });
 
     (async () => {
       try {
         const response = await fetch('/api/posts');
         if (!response.ok) throw new Error('No se pudieron cargar las publicaciones.');
         allPosts = await response.json();
-        filterPosts();
+        renderGallery(); filterPosts();
       } catch {
-        searchStatus.textContent = '';
-        host.textContent = 'No se pudieron cargar las publicaciones.';
+        searchStatus.textContent = ''; host.textContent = 'No se pudieron cargar las publicaciones.';
       }
     })();
   </script>

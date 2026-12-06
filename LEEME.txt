@@ -1,8 +1,18 @@
-ACTUALIZACION SOLO GITHUB
+TIVAMO - Galería, paneles laterales y paginación
 
-Sube y reemplaza únicamente estos tres archivos dentro de la carpeta public del repositorio: admin.html, admin.js y style.css.
-No modifiques Cloudflare, D1, variables, secretos, Worker ni wrangler.toml.
+Incluye:
+- Página pública con galería automática de imágenes encontradas en las publicaciones.
+- Panel lateral derecho con resumen y consejos de búsqueda.
+- Máximo de 10 publicaciones visibles por página.
+- Paginación numérica con anterior/siguiente.
+- El buscador filtra todas las publicaciones y reinicia en la página 1.
+- Diseño adaptable a móviles.
 
-Incluye editor con inserción rápida de enlaces e imágenes, borradores guardados en el navegador actual, exportación JSON e importación que añade publicaciones usando la API existente.
+INSTALACIÓN (solo GitHub):
+1. Descomprime este ZIP.
+2. En tu repositorio abre la carpeta public.
+3. Sube y reemplaza estos cuatro archivos: index.html, style.css, admin.html y admin.js.
+4. Confirma los cambios con Commit changes.
 
-No incluye programación automática, estadísticas globales ni panel de actividad, porque requieren cambios en el Worker/base de datos y configuración adicional en Cloudflare.
+No modifica src/index.js, wrangler.toml, D1, secretos ni configuración de Cloudflare.
+La galería detecta automáticamente enlaces directos a imágenes dentro del texto de las publicaciones. Si no hay imágenes publicadas, mostrará un mensaje.
