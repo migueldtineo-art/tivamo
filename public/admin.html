@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrar TIVAMO</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main id="contenedor">
+<header id="cabecera"><h1>TIVAMO</h1></header>
+<section id="contenido">
+<div class="toolbar"><strong>Panel de administración</strong><a class="btn light" href="/">Ver página pública</a></div>
+<section id="login" class="panel">
+<h2>Acceso al administrador</h2>
+<form id="loginForm"><label for="password">Contraseña</label><input id="password" type="password" required><button class="btn orange">Entrar</button></form>
+</section>
+<section id="manager" hidden>
+<h2 id="formTitle">Nueva publicación</h2>
+<form id="postForm" class="panel">
+<label for="title">Título</label><input id="title" maxlength="160" required>
+<label for="body">Contenido</label><textarea id="body" required></textarea>
+<label for="image">Imagen (opcional)</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<div class="actions">
+<button class="btn orange">Publicar</button>
+<button class="btn light" type="button" id="cancelEdit" hidden>Cancelar edición</button>
+<button class="btn light" type="button" id="logout">Cerrar sesión</button>
+</div><p id="message" role="status"></p>
+</form>
+<h2>Publicaciones existentes</h2><div id="list"></div>
+</section>
+</section></main><script src="/admin.js"></script>
+</body></html>

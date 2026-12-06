@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIVAMO</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="contenedor">
+<header id="cabecera"><h1>TIVAMO</h1></header>
+<section id="contenido"><div id="posts">Cargando publicaciones...</div></section>
+</main>
+<script>
+(async()=>{
+ const host=document.getElementById('posts');
+ try {
+  const response=await fetch('/api/posts');
+  if(!response.ok) throw new Error();
+  const posts=await response.json();
+  host.replaceChildren();
+  if(!posts.length){host.textContent='Aún no hay publicaciones.';return;}
+  for(const post of posts){
+   const article=document.createElement('article'); article.className='entrada';
+   const title=document.createElement('h2'); title.textContent=post.title;
+   const date=document.createElement('div'); date.className='fecha'; date.textContent=post.created_at;
+   const content=document.createElement('div'); content.className='texto';
+   if(post.image_key){
+    const image=document.createElement('img');
+    image.className='post-image'; image.src='/media/'+encodeURIComponent(post.image_key);
+    image.alt=''; content.append(image);
+   }
+   for(const line of post.body.split('\n')){
+    if(line.trim()){const p=document.createElement('p');p.textContent=line;content.append(p);}
+   }
+   article.append(title,date,content);host.append(article);
+  }
+ }catch(error){host.textContent='No se pudieron cargar las publicaciones.';}
+})();
+</script>
+</body></html>
