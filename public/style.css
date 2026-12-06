@@ -110,7 +110,7 @@ body{font-size:calc(13px * var(--font-scale))}
 /* Tema oscuro; el modo claro sigue siendo el predeterminado */
 body[data-theme="dark"]{background:#101923;color:#e8edf3}
 body[data-theme="dark"] #contenedor{background:#1b2733;border-color:#536477}
-body[data-theme="dark"] #cabecera{background-color:#a85e00;border-color:#784300}
+body[data-theme="dark"] #cabecera{background-color:#a85e00;border-bottom:0}
 body[data-theme="dark"] #cabecera h1{color:#fff0d5}
 body[data-theme="dark"] .bloque-lateral,body[data-theme="dark"] .buscador,body[data-theme="dark"] .preferencias{background:#243342;border-color:#536477;color:#e8edf3}
 body[data-theme="dark"] .titulo-lateral,body[data-theme="dark"] .entrada-cabecera,body[data-theme="dark"] .entrada h2{background:#102b45;color:#fff}
