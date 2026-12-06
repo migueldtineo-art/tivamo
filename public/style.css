@@ -13,3 +13,8 @@ body{background:#003366;font:13px Verdana,Tahoma,Arial,sans-serif;color:#000;mar
 .panel{border:1px solid #99b3cc;padding:12px;margin:12px 0}
 input,textarea{display:block;width:100%;padding:10px;border:1px solid #99b3cc;font:inherit;margin:5px 0 14px}
 textarea{min-height:170px;resize:vertical}label{font-weight:bold}#message{color:#176b39}[hidden]{display:none!important}
+.buscador{background:#eef4fb;border:1px solid #99b3cc;padding:10px;margin-bottom:16px}
+.buscador label{display:block;color:#003366;margin-bottom:6px}
+.buscador input{margin:0;width:100%;background:#fff}
+#resultadoBusqueda{font-size:11px;color:#445;margin:7px 0 0}
+.sin-resultados{padding:12px;border:1px dashed #99b3cc;background:#f7f9fc}

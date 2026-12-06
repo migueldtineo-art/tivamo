@@ -1,28 +1,104 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TIVAMO</title><link rel="stylesheet" href="/style.css"></head>
-<body><main id="contenedor">
-<header id="cabecera"><h1>TIVAMO</h1></header>
-<section id="contenido"><div id="posts">Cargando publicaciones...</div></section>
-</main>
-<script>
-(async()=>{
- const host=document.getElementById('posts');
- try{
-  const response=await fetch('/api/posts');if(!response.ok)throw new Error();
-  const posts=await response.json();host.replaceChildren();
-  if(!posts.length){host.textContent='Aún no hay publicaciones.';return;}
-  for(const post of posts){
-   const article=document.createElement('article');article.className='entrada';
-   const title=document.createElement('h2');title.textContent=post.title;
-   const date=document.createElement('div');date.className='fecha';date.textContent=post.created_at;
-   const content=document.createElement('div');content.className='texto';
-   for(const line of post.body.split('\\n')){
-    if(line.trim()){const p=document.createElement('p');p.textContent=line;content.append(p);}
-   }
-   article.append(title,date,content);host.append(article);
-  }
- }catch{host.textContent='No se pudieron cargar las publicaciones.';}
-})();
-</script></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIVAMO</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main id="contenedor">
+    <header id="cabecera"><h1>TIVAMO</h1></header>
+    <section id="contenido">
+      <div class="buscador">
+        <label for="busqueda">Buscar publicaciones</label>
+        <input id="busqueda" type="search" placeholder="Escribe una palabra o título..." autocomplete="off">
+        <p id="resultadoBusqueda" aria-live="polite"></p>
+      </div>
+      <div id="posts" aria-live="polite">Cargando publicaciones...</div>
+    </section>
+  </main>
+  <script>
+    const host = document.getElementById('posts');
+    const searchInput = document.getElementById('busqueda');
+    const searchStatus = document.getElementById('resultadoBusqueda');
+    let allPosts = [];
+
+    function normalize(value) {
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('es');
+    }
+
+    function renderPosts(posts) {
+      host.replaceChildren();
+      if (!posts.length) {
+        const empty = document.createElement('p');
+        empty.className = 'sin-resultados';
+        empty.textContent = allPosts.length
+          ? 'No se encontraron publicaciones con esa búsqueda.'
+          : 'Aún no hay publicaciones.';
+        host.append(empty);
+        return;
+      }
+
+      for (const post of posts) {
+        const article = document.createElement('article');
+        article.className = 'entrada';
+
+        const title = document.createElement('h2');
+        title.textContent = post.title;
+
+        const date = document.createElement('div');
+        date.className = 'fecha';
+        date.textContent = post.created_at || '';
+
+        const content = document.createElement('div');
+        content.className = 'texto';
+        for (const line of String(post.body || '').split(/\r?\n/)) {
+          if (line.trim()) {
+            const paragraph = document.createElement('p');
+            paragraph.textContent = line;
+            content.append(paragraph);
+          }
+        }
+
+        article.append(title, date, content);
+        host.append(article);
+      }
+    }
+
+    function filterPosts() {
+      const query = normalize(searchInput.value.trim());
+      if (!query) {
+        searchStatus.textContent = allPosts.length
+          ? `${allPosts.length} publicación${allPosts.length === 1 ? '' : 'es'}`
+          : '';
+        renderPosts(allPosts);
+        return;
+      }
+
+      const filtered = allPosts.filter(post =>
+        normalize(`${post.title || ''} ${post.body || ''}`).includes(query)
+      );
+      searchStatus.textContent = `${filtered.length} resultado${filtered.length === 1 ? '' : 's'}`;
+      renderPosts(filtered);
+    }
+
+    searchInput.addEventListener('input', filterPosts);
+
+    (async () => {
+      try {
+        const response = await fetch('/api/posts');
+        if (!response.ok) throw new Error('No se pudieron cargar las publicaciones.');
+        allPosts = await response.json();
+        filterPosts();
+      } catch {
+        searchStatus.textContent = '';
+        host.textContent = 'No se pudieron cargar las publicaciones.';
+      }
+    })();
+  </script>
+</body>
+</html>
