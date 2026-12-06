@@ -5,13 +5,9 @@ compatibility_date = "2026-12-05"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/media/*"]
+run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "tivamo-db"
-database_id = "PEGA_AQUI_EL_DATABASE_ID"
-
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "tivamo-images"
+database_id = "e217b4cd-fca4-477f-8374-8e14ed086407"
