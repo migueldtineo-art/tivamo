@@ -23,3 +23,7 @@ No modifica src/index.js, wrangler.toml, D1, secretos ni configuración de Cloud
 Los favoritos y las preferencias se guardan en el navegador del visitante; no se sincronizan entre dispositivos.
 Los videos se muestran mediante el reproductor incrustado de YouTube. Algunos videos pueden impedir la reproducción incrustada por decisión de su propietario o por restricciones de edad/región.
 La galería detecta enlaces directos a imágenes dentro del texto de las publicaciones.
+
+
+CAMBIO DEL ENCABEZADO
+El encabezado de TIVAMO ahora utiliza como fondo la imagen enlazada desde Discord. La imagen se ajusta para cubrir todo el encabezado (background-size: cover), centrando el recorte y manteniendo la altura y escala actuales de la página. La imagen se carga desde el enlace externo, por lo que debe seguir disponible públicamente en Discord para mostrarse.
